@@ -58,6 +58,13 @@ Earlier real device capture, 2026-12-15: Redmi Turbo 4 Pro / Adreno 825, HUD **1
 - Late texture pop-in after loading can still happen, especially while first-run caches build. Presets write real game settings, but every preset/phone combination is not device-proven.
 - ROTTR has no TAA, so shimmering can reduce but not be promised gone; FXAA hid it better than SMAA on the test phone. Win-FG + SGSR1 are device-proven on the imported Turnip path above; FSR1, System-driver upscaling, external mouse, non-English language files and physical-pad rumble still need device proof. The movie-only SKIP detector may not appear (it did not in the author's test). A later locked AOT miss on an untested path is possible.
 
+## iOS status
+
+An iOS/iPadOS ARM64 scaffold is under `ios/`, with an SDL3 Apple entry point,
+Xcode/CMake build configuration, sandbox directory mapping, and AOT Rust
+target setup. It is not device booted or graphics-compatible yet: MoltenVK/
+DXVK WSI, document import, audio/input, and save UI remain unimplemented.
+
 ## Install
 1. Install the release APK (ARM64 Android).
 2. Import your own PC game folder in the launcher. Import copies the game into the app's own storage (internal or SD card, whichever has more free space) and the game runs from that copy — it never runs from the shared folder you picked, because the game opens its files by real path and shared/SAF storage is slower and not directly openable. Once the game reaches the menu, you can delete the original folder/ZIP from shared storage to free the duplicate space. Alternatively, move (don't copy) the game folder to `Android/media/com.rottr.android/game` and the launcher will detect it there, where file managers can reach it for mods/DLC. Choose only one location: if both an imported copy and an Android/media copy exist, the imported copy is used and the other is duplicate dead space (the launcher now warns and names both). Saves are always in private app storage, never SD/Android/media. Uninstalling deletes the game copy — including Android/media — and saves, so export saves and keep your PC copy before uninstalling.

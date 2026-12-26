@@ -1,0 +1,54 @@
+name: Build iOS runtime (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-ios.yml"
+      - "ios/**"
+      - "runtime/**"
+      - "jit/**"
+      - "tools/build_ios.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            jit/target
+          key: ios-cargo-${{ hashFiles('jit/Cargo.lock') }}-${{ runner.os }}
+          restore-keys: |
+            ios-cargo-${{ hashFiles('jit/Cargo.lock') }}-
+
+      - name: Verify Apple toolchain
+        run: |
+          xcodebuild -version
+          cmake --version
+          rustc --version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build unsigned iOS app
+        run: ./tools/build_ios.sh
+
+      - name: Upload unsigned iOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: rottr-ios-arm64-unsigned
+          path: build/ios/**/RiseOfTheTombRaider.app
+          if-no-files-found: error
+          retention-days: 7
